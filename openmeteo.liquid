@@ -1,0 +1,221 @@
+<!--
+  api request: https://api.open-meteo.com/v1/forecast?latitude=41.88&longitude=-87.63&temperature_unit=fahrenheit&daily=weather_code,sunrise,sunset,temperature_2m_max,temperature_2m_min,uv_index_max&hourly=temperature_2m,weather_code,is_day&models=best_match&current=temperature_2m,is_day,weather_code&timezone=auto&forecast_days=5
+-->
+
+{% assign current_code = source.current.weather_code %}
+{% case current_code %}
+  {% when 0, 1 -%}
+    {%- assign cur_cond = 'Clear' -%}
+    {%- assign cur_icon = 'wi-day-sunny.svg' %}
+  {% when 2 -%}
+    {%- assign cur_cond = 'Partly cloudy' -%}
+    {%- assign cur_icon = 'wi-day-cloudy.svg' %}
+  {% when 3 -%}
+    {%- assign cur_cond = 'Overcast' -%}
+    {%- assign cur_icon = 'wi-cloudy.svg' %}
+  {% when 45, 48 -%}
+    {%- assign cur_cond = 'Fog' -%}
+    {%- assign cur_icon = 'wi-fog.svg' %}
+  {% when 51, 53, 55, 56, 57 -%}
+    {%- assign cur_cond = 'Drizzle' -%}
+    {%- assign cur_icon = 'wi-day-showers.svg' %}
+  {% when 61, 63, 65, 66, 67, 80, 81, 82 -%}
+    {%- assign cur_cond = 'Rain' -%}
+    {%- assign cur_icon = 'wi-rain.svg' %}
+  {% when 71, 73, 75, 77, 85, 86 -%}
+    {%- assign cur_cond = 'Snow' -%}
+    {%- assign cur_icon = 'wi-snow.svg' %}
+  {% when 95, 96, 99 -%}
+    {%- assign cur_cond = 'Storm' -%}
+    {%- assign cur_icon = 'wi-thunderstorm.svg' %}
+  {% else -%}
+    {%- assign cur_cond = 'Unknown' -%}
+    {%- assign cur_icon = 'wi-na.svg' %}
+{% endcase %}
+
+<div class="{{extension.css_classes}}">
+  <div class="view view--full">
+    <div class="layout layout--col">
+      <div class="grid grid--cols-6">
+        <div class="row row--center col--span-2 portrait:col--span-6 col--end">
+          <img
+            class="w--[22cqw] h--auto portrait:w--auto portrait:h--[40cqh] lg:w--[28cqw] lg:h--[28cqw] lg:portrait:w--auto lg:portrait:h--[33cqh]"
+            src="https://trmnl.com/images/plugins/weather/{{ cur_icon }}"
+          >
+        </div>
+        <div class="col col--span-2 portrait:col--span-3 col--end">
+          <div class="item grow">
+            <div class="meta"></div>
+            <div class="content">
+              <span class="value value--xxxlarge lg:value--giga" data-fit-value="true">
+                {{- source.current.temperature_2m | round }}°</span
+              >
+              <span class="label">Temperature ({{ source.current.time | date: '%l:%M %p' }})</span>
+            </div>
+          </div>
+        </div>
+        <div class="col col--span-2 portrait:col--span-3 col--end gap--medium">
+          <div class="item">
+            <div class="meta"></div>
+            <div class="icon">
+              <img
+                class="w--[6cqw] h--[6cqw] portrait:w--[10cqw] portrait:h--[10cqw]"
+                alt="Sunrise"
+                src="https://trmnl.com/images/plugins/weather/wi-sunrise.svg"
+              >
+            </div>
+            <div class="content">
+              <span class="value value--xsmall lg:value--large">{{ source.daily.sunrise[0] | date: '%l:%M %p' }}</span>
+              <span class="label">Sunrise</span>
+            </div>
+          </div>
+          <div class="item">
+            <div class="meta"></div>
+            <div class="icon">
+              <img
+                class="w--[6cqw] h--[6cqw] portrait:w--[10cqw] portrait:h--[10cqw]"
+                alt="Sunset"
+                src="https://trmnl.com/images/plugins/weather/wi-sunset.svg"
+              >
+            </div>
+            <div class="content">
+              <span class="value value--xsmall lg:value--large">{{ source.daily.sunset[0] | date: '%l:%M %p' }}</span>
+              <span class="label">Sunset</span>
+            </div>
+          </div>
+          <div class="item">
+            <div class="meta"></div>
+            <div class="icon">
+              <img
+                class="w--[6cqw] h--[6cqw] portrait:w--[10cqw] portrait:h--[10cqw]"
+                src="https://trmnl.com/images/plugins/weather/{{ cur_icon }}"
+              >
+            </div>
+            <div class="content">
+              <span class="value value--xsmall lg:value--base">{{ cur_cond }}</span>
+              <span class="label">Right Now</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid">
+        <div class="col gap--large">
+          {% for date in source.daily.time offset: 1 limit: 4 %}
+            {% assign i = forloop.index0 | plus: 1 %}
+
+            {% assign d_code = source.daily.weather_code[i] %}
+            {% case d_code %}
+              {% when 0, 1 -%}
+                {%- assign d_cond = 'Clear' -%}
+                {%- assign d_icon = 'wi-day-sunny.svg' %}
+              {% when 2 -%}
+                {%- assign d_cond = 'Partly cloudy' -%}
+                {%- assign d_icon = 'wi-day-cloudy.svg' %}
+              {% when 3 -%}
+                {%- assign d_cond = 'Overcast' -%}
+                {%- assign d_icon = 'wi-cloudy.svg' %}
+              {% when 45, 48 -%}
+                {%- assign d_cond = 'Fog' -%}
+                {%- assign d_icon = 'wi-fog.svg' %}
+              {% when 51, 53, 55, 56, 57 -%}
+                {%- assign d_cond = 'Drizzle' -%}
+                {%- assign d_icon = 'wi-day-showers.svg' %}
+              {% when 61, 63, 65, 66, 67, 80, 81, 82 -%}
+                {%- assign d_cond = 'Rain' -%}
+                {%- assign d_icon = 'wi-rain.svg' %}
+              {% when 71, 73, 75, 77, 85, 86 -%}
+                {%- assign d_cond = 'Snow' -%}
+                {%- assign d_icon = 'wi-snow.svg' %}
+              {% when 95, 96, 99 -%}
+                {%- assign d_cond = 'Storm' -%}
+                {%- assign d_icon = 'wi-thunderstorm.svg' %}
+              {% else -%}
+                {%- assign d_cond = 'Unknown' -%}
+                {%- assign d_icon = 'wi-na.svg' %}
+            {% endcase %}
+
+            {% assign d_uv = source.daily.uv_index_max[i] | round %}
+            {% if d_uv <= 2 -%}
+              {%- assign d_uv_label = 'Low' %}
+            {% elsif d_uv <= 5 -%}
+              {%- assign d_uv_label = 'Moderate' %}
+            {% elsif d_uv <= 7 -%}
+              {%- assign d_uv_label = 'High' %}
+            {% elsif d_uv <= 10 -%}
+              {%- assign d_uv_label = 'Very High' %}
+            {% else -%}
+              {%- assign d_uv_label = 'Extreme' %}
+            {% endif %}
+
+            <div class="grid">
+              <div class="item col--span-3 grow">
+                <div class="meta"></div>
+                <div class="icon">
+                  <img
+                    class="w--[6cqw] h--[6cqw] portrait:w--[10cqw] portrait:h--[10cqw]"
+                    alt="Tomorrow weather condition"
+                    src="https://trmnl.com/images/plugins/weather/{{ d_icon }}"
+                  >
+                </div>
+                <div class="content">
+                  <span class="value value--xsmall lg:value--base">{{ d_cond }}</span>
+                  <span class="label">{{ source.daily.time[i] | date: '%a, %b %d' }}</span>
+                </div>
+              </div>
+              <div class="item col--span-3 grow">
+                <div class="meta"></div>
+                <div class="icon portrait:hidden">
+                  <img
+                    class="w--[6cqw] h--[6cqw] portrait:w--[10cqw] portrait:h--[10cqw]"
+                    alt="UV Index"
+                    src="https://trmnl.com/images/plugins/weather/wi-hot.svg"
+                  >
+                </div>
+                <div class="content">
+                  <span class="value value--xsmall lg:value--base">{{ d_uv_label }} ({{ d_uv }})</span>
+                  <span class="label">UV</span>
+                </div>
+              </div>
+              <div class="row col--span-3 grow">
+                <div class="item">
+                  <div class="meta"></div>
+                  <div class="icon portrait:hidden">
+                    <img
+                      class="w--[6cqw] h--[6cqw] portrait:w--[10cqw] portrait:h--[10cqw]"
+                      alt="Temperature"
+                      src="https://trmnl.com/images/plugins/weather/wi-thermometer.svg"
+                    >
+                  </div>
+                  <div class="content">
+                    <div class="flex flex--row gap--xlarge portrait:gap">
+                      <div class="content">
+                        <span class="value value--xsmall lg:value--base">
+                          {{- source.daily.temperature_2m_min[i] | round }}°</span
+                        >
+                        <span class="label">Low</span>
+                      </div>
+                      <div class="content">
+                        <span class="value value--xsmall lg:value--base">
+                          {{- source.daily.temperature_2m_max[i] | round }}°</span
+                        >
+                        <span class="label">High</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="title_bar">
+      <img class="image" alt="" src="https://trmnl.com/images/plugins/weather--render.svg">
+      <h1 class="title">Weather</h1>
+      <span class="instance">{{ source.timezone | split: '/' | last | replace: '_', ' ' }}</span>
+    </div>
+  </div>
+</div>
